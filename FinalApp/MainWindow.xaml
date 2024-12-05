@@ -1,0 +1,99 @@
+﻿<Window x:Class="FinalApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Control Panel" Height="450" Width="800" MinHeight="450" MinWidth="800"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        TextElement.Foreground="{DynamicResource MaterialDesignBody}"
+        TextElement.FontWeight="Regular"
+        TextElement.FontSize="13"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Auto"
+        Background="{DynamicResource MaterialDesignPaper}"
+        FontFamily="{DynamicResource MaterialDesignFont}">
+    <Window.Resources>
+        <!-- Custom Style for Material Buttons -->
+        <Style x:Key="CustomMaterialButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
+            <Setter Property="MinWidth" Value="150" />
+            <Setter Property="MinHeight" Value="50" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Padding" Value="10" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="5" />
+            <Style.Triggers>
+                <!-- Hover Effect -->
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="LightBlue" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+                <!-- Pressed Effect -->
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="LightBlue" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <!-- Define grid layout with rows and columns -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <!-- First column -->
+            <ColumnDefinition Width="*" />
+            <!-- Second column -->
+        </Grid.ColumnDefinitions>
+
+        <!-- Header Section -->
+        <UniformGrid Rows="1" Grid.ColumnSpan="2" Columns="5" HorizontalAlignment="Stretch" Margin="10" Grid.Row="0">
+            <Button Style="{StaticResource CustomMaterialButton}" Content="🔌 Connect" Margin="5" Click="Connect_Click" />
+            <Button Style="{StaticResource CustomMaterialButton}" Content="❌ Disconnect" Margin="5" Click="Disconnect_Click" />
+            <Button Style="{StaticResource CustomMaterialButton}" Content="▶ Start" Margin="5" Click="Start_Click" />
+            <Button Style="{StaticResource CustomMaterialButton}" Content="⏹ Stop" Margin="5" Click="Stop_Click" />
+            <Button Style="{StaticResource CustomMaterialButton}" Content="🖋️ Write" Margin="5" Click="WriteCodes_Click" />
+        </UniformGrid>
+
+        <!-- Log Section - First GroupBox -->
+        <GroupBox Margin="10" Grid.Row="1" Grid.Column="0" Foreground="LawnGreen">
+            <GroupBox.Header>
+                <Border>
+                    <Label Content="Log Output" FontSize="18"></Label>
+                </Border>
+            </GroupBox.Header>
+            <TextBox x:Name="txtLog" 
+                     HorizontalAlignment="Stretch" 
+                     VerticalAlignment="Stretch"
+                     TextWrapping="WrapWithOverflow" 
+                     FontFamily="Consolas" 
+                     FontSize="16"
+                     AcceptsReturn="True" 
+                     AcceptsTab="True"
+                     IsReadOnly="False" />
+        </GroupBox>
+
+        <!-- Data Output Section - Second GroupBox -->
+        <GroupBox Margin="10" Grid.Row="1" Grid.Column="1" Foreground="LawnGreen">
+            <GroupBox.Header>
+                <Border>
+                    <Label Content="Data Output" FontSize="18"></Label>
+                </Border>
+            </GroupBox.Header>
+            <TextBox x:Name="dataLog" 
+                     HorizontalAlignment="Stretch" 
+                     VerticalAlignment="Stretch"
+                     TextWrapping="Wrap" 
+                     FontFamily="Consolas" 
+                     FontSize="18"
+                     AcceptsReturn="True" 
+                     AcceptsTab="True"
+                     IsReadOnly="False" />
+        </GroupBox>
+    </Grid>
+</Window>
