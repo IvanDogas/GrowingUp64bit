@@ -14,6 +14,7 @@ namespace FinalApp
         string _serverIP; 
         List<string> _codes = new List<string>();
         bool noServer = true;
+        string previousIPText;
 
         private TcpListener? _listener;
         private UdpClient? _udpListener;
@@ -52,9 +53,10 @@ namespace FinalApp
         }
         private void SendMessage(string messageSend)
         {
-            if (txtIP.Text!="")
+            if (txtIP.Text!=""&&(noServer||txtIP.Text!=previousIPText))
             {
                 _serverIP = txtIP.Text;
+                previousIPText = txtIP.Text;
                 LogMessage(_serverIP);
             }
             if (_serverIP == null || noServer)
@@ -161,6 +163,7 @@ namespace FinalApp
         }
         private string GetLocalIPAddress()
         {
+            //finding the local ip adress using the host name so that it doesnt connect to it 
             var host = Dns.GetHostEntry(Dns.GetHostName());
             foreach (var ip in host.AddressList)
             {
