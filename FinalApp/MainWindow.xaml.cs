@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -6,22 +7,34 @@ using System.Windows;
 
 namespace FinalApp
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
-        string _serverIP; 
+        string _serverIP;
         List<string> _codes = new List<string>();
         bool noServer = true;
-        string previousIPText;
+        string previousIPText="";
+        int defTcp = 5000;
+        int defUdp = 5001;
 
         private TcpListener? _listener;
         private UdpClient? _udpListener;
         private Thread? _serverThread;
         private Thread? _udpThread;
+
+        int _port;
         public MainWindow()
         {
+            if (!File.Exists("udpPort.txt"))
+            {
+                _port = defUdp;
+                SavePort("udpPort.txt");
+            }
+            if (!File.Exists("tcpPort.txt"))
+            {
+                _port = defTcp;
+                SavePort("tcpPort.txt");
+            }
+
             InitializeComponent();
 
             _serverThread = new Thread(StartTcpServer);
@@ -31,10 +44,63 @@ namespace FinalApp
             _udpThread = new Thread(StartUdpListener);
             _udpThread.IsBackground = true;
             _udpThread.Start(); // I start listening for connections
-
+            
             FindServer(); // I try to find a server
+
         }
 
+        private void SavePort(string filePath)
+        {
+            File.WriteAllText(filePath, _port.ToString());
+        }
+        private int GetPort(string filePath)
+        {
+            if (File.Exists(filePath))
+            {
+                string portTxt = File.ReadAllText(filePath);
+                if (int.TryParse(filePath,out _port))
+                {
+                    return _port;
+                }
+                else
+                {
+                    if (filePath == "tcpPort.txt")
+                    {
+                        return defTcp;
+                    }
+                    else if (filePath == "udpPort")
+                    {
+                        return defUdp;
+                    }
+                    else
+                    {
+                        return 0;
+                    }
+                }
+            }
+            else
+            {
+                if (filePath == "tcpPort.txt")
+                {
+                    return defTcp;
+                }
+                else if (filePath == "udpPort")
+                {
+                    return defUdp;
+                }
+                else
+                {
+                    return 0;
+                }
+            }
+        }
+        private void ChangePort_Click(object sender, RoutedEventArgs e)
+        {
+            if (int.TryParse(txtPortChange.Text,out _port))
+            {
+                SavePort("tcpPort.txt");
+            }
+        }
         private void Connect_Click(object sender, RoutedEventArgs e)
         {
             SendMessage("CONNECT");
@@ -53,8 +119,9 @@ namespace FinalApp
         }
         private void SendMessage(string messageSend)
         {
-            if (txtIP.Text!=""&&(noServer||txtIP.Text!=previousIPText))
+            if (txtIP.Text != "" && (noServer || txtIP.Text != previousIPText))
             {
+                noServer=false;
                 _serverIP = txtIP.Text;
                 previousIPText = txtIP.Text;
                 LogMessage(_serverIP);
@@ -89,7 +156,7 @@ namespace FinalApp
                 using (UdpClient udpClient = new UdpClient())
                 {
                     udpClient.EnableBroadcast = true;
-                    IPEndPoint endPoint = new IPEndPoint(IPAddress.Broadcast, 5001);
+                    IPEndPoint endPoint = new IPEndPoint(IPAddress.Broadcast, GetPort("udpPort.txt"));
 
                     string discoveryMessage = "DISCOVER_SERVER";
                     byte[] discoveryBytes = Encoding.UTF8.GetBytes(discoveryMessage);
@@ -202,7 +269,7 @@ namespace FinalApp
         }
         private void StartUdpListener()
         {
-            int udpPort = 5001;
+            int udpPort = GetPort("udpPort.txt");
             _udpListener = new UdpClient(udpPort);
             var endPoint = new IPEndPoint(IPAddress.Any, udpPort);
 
@@ -229,7 +296,7 @@ namespace FinalApp
         }
         private void StartTcpServer()
         {
-            int tcpPort = 5000;
+            int tcpPort = GetPort("tcpPort");
             _listener = new TcpListener(IPAddress.Any, tcpPort);
             _listener.Start();
             while (true)
@@ -261,7 +328,7 @@ namespace FinalApp
                         _codes.Add(receivedMessage);
                     }
                     client.Close();
-                    WriteCodes_Click(null,null);
+                    WriteCodes_Click(null, null);
                 }
                 catch (Exception ex)
                 {

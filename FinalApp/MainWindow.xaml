@@ -96,5 +96,6 @@
                      IsReadOnly="False" />
         </GroupBox>
         <TextBox x:Name="txtIP" HorizontalAlignment="Left" Margin="239,26,0,0" Grid.Row="1" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="120"/>
+        <TextBox x:Name="txtPortChange" Grid.Column="1" HorizontalAlignment="Left" Margin="240,26,0,0" Grid.Row="1" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="120"/>
     </Grid>
 </Window>
