@@ -156,7 +156,7 @@ namespace FinalApp
                 using (UdpClient udpClient = new UdpClient())
                 {
                     udpClient.EnableBroadcast = true;
-                    IPEndPoint endPoint = new IPEndPoint(IPAddress.Broadcast, GetPort("udpPort.txt"));
+                    IPEndPoint endPoint = new IPEndPoint(IPAddress.Broadcast, GetPort("tcpPort.txt"));
 
                     string discoveryMessage = "DISCOVER_SERVER";
                     byte[] discoveryBytes = Encoding.UTF8.GetBytes(discoveryMessage);
