@@ -15,6 +15,8 @@ namespace FinalApp
         string previousIPText="";
         int defTcp = 5000;
         int defUdp = 5001;
+        int newTcp;
+        int newUdp;
 
         private TcpListener? _listener;
         private UdpClient? _udpListener;
@@ -34,7 +36,6 @@ namespace FinalApp
                 _port = defTcp;
                 SavePort("tcpPort.txt");
             }
-
             InitializeComponent();
 
             _serverThread = new Thread(StartTcpServer);
@@ -57,25 +58,14 @@ namespace FinalApp
         {
             if (File.Exists(filePath))
             {
-                string portTxt = File.ReadAllText(filePath);
-                if (int.TryParse(filePath,out _port))
+                string loadedTxt = File.ReadAllText(filePath);
+                if (int.TryParse(loadedTxt,out int i))
                 {
-                    return _port;
+                    return i;
                 }
                 else
                 {
-                    if (filePath == "tcpPort.txt")
-                    {
-                        return defTcp;
-                    }
-                    else if (filePath == "udpPort")
-                    {
-                        return defUdp;
-                    }
-                    else
-                    {
-                        return 0;
-                    }
+                    return 0;
                 }
             }
             else
@@ -84,7 +74,7 @@ namespace FinalApp
                 {
                     return defTcp;
                 }
-                else if (filePath == "udpPort")
+                else if (filePath == "udpPort.txt")
                 {
                     return defUdp;
                 }
@@ -132,7 +122,7 @@ namespace FinalApp
             }
             try
             {
-                using (var client = new TcpClient(_serverIP, 5000))
+                using (var client = new TcpClient(_serverIP, GetPort("tcpPort.txt")))
                 {
                     string message = messageSend;
                     byte[] messageBytes = Encoding.UTF8.GetBytes(message);
@@ -156,7 +146,8 @@ namespace FinalApp
                 using (UdpClient udpClient = new UdpClient())
                 {
                     udpClient.EnableBroadcast = true;
-                    IPEndPoint endPoint = new IPEndPoint(IPAddress.Broadcast, GetPort("tcpPort.txt"));
+                    IPEndPoint endPoint = new IPEndPoint(IPAddress.Broadcast, GetPort("udpPort.txt"));
+                    LogMessage(GetPort("udpPort.txt").ToString());
 
                     string discoveryMessage = "DISCOVER_SERVER";
                     byte[] discoveryBytes = Encoding.UTF8.GetBytes(discoveryMessage);
