@@ -11,11 +11,9 @@ namespace FinalApp
     /// </summary>
     public partial class MainWindow : Window
     {
-        string _serverIP;
+        string _serverIP; 
         List<string> _codes = new List<string>();
-
-        string _serverRequest;
-        string myIP;
+        bool noServer = true;
 
         private TcpListener? _listener;
         private UdpClient? _udpListener;
@@ -27,21 +25,13 @@ namespace FinalApp
 
             _serverThread = new Thread(StartTcpServer);
             _serverThread.IsBackground = true;
-            _serverThread.Start();
+            _serverThread.Start(); //I start a server
 
             _udpThread = new Thread(StartUdpListener);
             _udpThread.IsBackground = true;
-            _udpThread.Start();
+            _udpThread.Start(); // I start listening for connections
 
-
-            String strHostName = string.Empty;
-            strHostName = Dns.GetHostName();
-            IPHostEntry ipEntry = Dns.GetHostEntry(strHostName);
-            IPAddress[] addr = ipEntry.AddressList;
-
-            myIP = addr[1].ToString();
-            LogMessage(myIP);
-            FindServer();
+            FindServer(); // I try to find a server
         }
 
         private void Connect_Click(object sender, RoutedEventArgs e)
@@ -62,7 +52,12 @@ namespace FinalApp
         }
         private void SendMessage(string messageSend)
         {
-            if (_serverIP == null)
+            if (txtIP.Text!="")
+            {
+                _serverIP = txtIP.Text;
+                LogMessage(_serverIP);
+            }
+            if (_serverIP == null || noServer)
             {
                 FindServer();
             }
@@ -81,6 +76,7 @@ namespace FinalApp
             }
             catch (Exception ex)
             {
+                noServer = true;
                 LogMessage($"Error{ex.Message}");
             }
         }
@@ -148,10 +144,12 @@ namespace FinalApp
                     if (discoveredServers.Count > 0)
                     {
                         _serverIP = discoveredServers.First(); // Select the first discovered server
+                        noServer = false;
                         LogMessage($"Selected server: {_serverIP}");
                     }
                     else
                     {
+                        noServer = true;
                         LogMessage("No servers discovered.");
                     }
                 }
