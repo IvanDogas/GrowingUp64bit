@@ -15,8 +15,6 @@ namespace FinalApp
         string previousIPText="";
         int defTcp = 5000;
         int defUdp = 5001;
-        int newTcp;
-        int newUdp;
 
         private TcpListener? _listener;
         private UdpClient? _udpListener;
