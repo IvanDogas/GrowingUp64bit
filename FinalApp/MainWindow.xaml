@@ -95,11 +95,11 @@
                      AcceptsTab="True"
                      IsReadOnly="False" />
         </GroupBox>
-        <TextBox x:Name="txtIP" HorizontalAlignment="Left" Margin="239,26,0,0" Grid.Row="1" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="120"/>
+        <TextBox x:Name="txtIP" HorizontalAlignment="Left" Margin="245,23,0,0" Grid.Row="1" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="120"/>
         <TextBox x:Name="txtTcp" Grid.Column="1" HorizontalAlignment="Left" Margin="249,288,0,0" Grid.Row="1" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="120"/>
         <TextBox x:Name="txtUdp" Grid.Column="1" HorizontalAlignment="Left" Margin="249,258,0,0" Grid.Row="1" TextWrapping="Wrap" Text="" VerticalAlignment="Top" Width="120"/>
         <Label Grid.Column="1" Content="Udp port: " FontSize="18" HorizontalAlignment="Center" Margin="0,256,0,0" Grid.Row="1" VerticalAlignment="Top"/>
         <Label Grid.Column="1" Content="Tcp port: " FontSize="18" HorizontalAlignment="Left" Margin="157,286,0,0" Grid.Row="1" VerticalAlignment="Top"/>
-        <Label Content="IP Adress" FontSize="18" HorizontalAlignment="Left" Margin="135,24,0,0" Grid.Row="1" VerticalAlignment="Top"/>
+        <Label Content="IP Adress: " FontSize="18" HorizontalAlignment="Left" Margin="136,21,0,0" Grid.Row="1" VerticalAlignment="Top" RenderTransformOrigin="0.319,0.133"/>
     </Grid>
 </Window>
