@@ -1,7 +1,7 @@
-﻿using System.Data;
+﻿    using System.Data;
 using System.IO;
 using System.Net;
-using System.Net.Sockets;
+    using System.Net.Sockets;
 using System.Text;
 using System.Windows;
 
@@ -10,11 +10,17 @@ namespace FinalApp
     public partial class MainWindow : Window
     {
         string _serverIP;
+
         List<string> _codes = new List<string>();
+
         bool noServer = true;
         string previousIPText="";
+
         int defTcp = 5000;
         int defUdp = 5001;
+
+        int sndUdp=5003;
+        int sndTcp=5002;
 
         private TcpListener? _listener;
         private UdpClient? _udpListener;
@@ -82,13 +88,6 @@ namespace FinalApp
                 }
             }
         }
-        private void ChangePort_Click(object sender, RoutedEventArgs e)
-        {
-            if (int.TryParse(txtPortChange.Text,out _port))
-            {
-                SavePort("tcpPort.txt");
-            }
-        }
         private void Connect_Click(object sender, RoutedEventArgs e)
         {
             SendMessage("CONNECT");
@@ -109,18 +108,24 @@ namespace FinalApp
         {
             if (txtIP.Text != "" && (noServer || txtIP.Text != previousIPText))
             {
-                noServer=false;
+                noServer = false;
                 _serverIP = txtIP.Text;
                 previousIPText = txtIP.Text;
-                LogMessage(_serverIP);
             }
             if (_serverIP == null || noServer)
             {
                 FindServer();
             }
+            if (txtTcp.Text != "")
+            {
+                if (int.TryParse(txtTcp.Text, out int i))
+                {
+                    sndTcp = i;
+                }
+            }
             try
             {
-                using (var client = new TcpClient(_serverIP, GetPort("tcpPort.txt")))
+                using (var client = new TcpClient(_serverIP,sndTcp))
                 {
                     string message = messageSend;
                     byte[] messageBytes = Encoding.UTF8.GetBytes(message);
@@ -139,13 +144,19 @@ namespace FinalApp
         }
         private void FindServer()
         {
+            if (txtUdp.Text != "")
+            {
+                if (int.TryParse(txtUdp.Text, out int i))
+                {
+                    sndUdp = i;
+                }
+            }
             try
             {
                 using (UdpClient udpClient = new UdpClient())
                 {
                     udpClient.EnableBroadcast = true;
-                    IPEndPoint endPoint = new IPEndPoint(IPAddress.Broadcast, GetPort("udpPort.txt"));
-                    LogMessage(GetPort("udpPort.txt").ToString());
+                    IPEndPoint endPoint = new IPEndPoint(IPAddress.Broadcast, sndUdp);
 
                     string discoveryMessage = "DISCOVER_SERVER";
                     byte[] discoveryBytes = Encoding.UTF8.GetBytes(discoveryMessage);
@@ -285,7 +296,7 @@ namespace FinalApp
         }
         private void StartTcpServer()
         {
-            int tcpPort = GetPort("tcpPort");
+            int tcpPort = GetPort("tcpPort.txt");
             _listener = new TcpListener(IPAddress.Any, tcpPort);
             _listener.Start();
             while (true)
